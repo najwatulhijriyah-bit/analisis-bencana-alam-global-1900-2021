@@ -97,11 +97,149 @@ def inject_custom_css(t: Dict[str, str]) -> None:
                 background-color: {t['bg_main']} !important;
                 color: {t['text_main']} !important;
             }}
-            section[data-testid="stSidebar"] {{
-                background-color: {t['bg_sidebar']} !important;
-                border-right: 1px solid {t['border']} !important;
+            [data-testid="stHeader"] {{
+                background: transparent !important;
             }}
 
+            /* --- MODERN SIDEBAR --- */
+            section[data-testid="stSidebar"] {{
+                background: linear-gradient(180deg, {t['bg_sidebar']} 0%, {t['bg_main']} 100%) !important;
+                border-right: 1px solid {t['border']} !important;
+            }}
+            section[data-testid="stSidebar"] .block-container {{
+                padding: 1.15rem 1rem 1.8rem 1rem !important;
+            }}
+
+            .sb-brand {{
+                background: linear-gradient(135deg, {t['card_bg']} 0%, {t['card_bg_alt']} 100%);
+                border: 1px solid {t['border']};
+                border-left: 4px solid {t['cyan_accent']};
+                border-radius: 12px;
+                padding: 12px 14px;
+                margin-bottom: 12px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+            }}
+            .sb-brand-title {{
+                font-size: 1.02rem;
+                font-weight: 800;
+                color: {t['text_main']} !important;
+                letter-spacing: -0.01em;
+                margin: 0;
+                line-height: 1.25;
+            }}
+            .sb-brand-sub {{
+                font-size: 0.75rem;
+                color: {t['text_muted']} !important;
+                margin-top: 4px;
+                line-height: 1.35;
+            }}
+            .sb-section-label {{
+                font-size: 0.69rem;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: {t['cyan_accent']} !important;
+                margin: 12px 0 6px 2px;
+            }}
+
+            /* Radio navigasi bergaya pill modern */
+            section[data-testid="stSidebar"] [role="radiogroup"] {{
+                gap: 5px !important;
+            }}
+            section[data-testid="stSidebar"] [role="radiogroup"] > label {{
+                background-color: transparent !important;
+                border: 1px solid transparent !important;
+                border-radius: 10px !important;
+                padding: 7px 11px !important;
+                margin: 0 !important;
+                cursor: pointer !important;
+                transition: all 0.16s ease !important;
+            }}
+            section[data-testid="stSidebar"] [role="radiogroup"] > label:hover {{
+                background-color: {t['card_bg']} !important;
+                border-color: {t['border']} !important;
+                transform: translateX(2px);
+            }}
+            section[data-testid="stSidebar"] [role="radiogroup"] > label[data-checked="true"] {{
+                background: linear-gradient(90deg, {t['card_bg_alt']} 0%, {t['card_bg']} 100%) !important;
+                border: 1px solid {t['cyan_accent']} !important;
+                box-shadow: 0 2px 8px rgba(56, 189, 248, 0.15);
+            }}
+            section[data-testid="stSidebar"] [role="radiogroup"] > label > div:first-child {{
+                display: none !important;
+            }}
+            section[data-testid="stSidebar"] [role="radiogroup"] label p {{
+                font-size: 0.84rem !important;
+                font-weight: 600 !important;
+                color: {t['text_main']} !important;
+            }}
+
+            /* Tombol di sidebar */
+            section[data-testid="stSidebar"] .stButton > button {{
+                background-color: {t['card_bg']} !important;
+                color: {t['text_main']} !important;
+                border: 1px solid {t['border']} !important;
+                border-radius: 8px !important;
+                font-size: 0.76rem !important;
+                font-weight: 700 !important;
+                padding: 0.36rem 0.5rem !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                transition: all 0.15s ease !important;
+            }}
+            section[data-testid="stSidebar"] .stButton > button:hover {{
+                background-color: {t['card_bg_alt']} !important;
+                border-color: {t['cyan_accent']} !important;
+                color: {t['cyan_accent']} !important;
+            }}
+
+            /* Tombol download CSV utama di sidebar */
+            section[data-testid="stSidebar"] .stDownloadButton > button {{
+                background: linear-gradient(135deg, {t['blue_primary']} 0%, {t['cyan_accent']} 100%) !important;
+                color: #FFFFFF !important;
+                border: none !important;
+                border-radius: 10px !important;
+                font-size: 0.80rem !important;
+                font-weight: 700 !important;
+                padding: 0.5rem 0.75rem !important;
+                box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+                transition: all 0.15s ease !important;
+            }}
+            section[data-testid="stSidebar"] .stDownloadButton > button p {{
+                color: #FFFFFF !important;
+            }}
+            section[data-testid="stSidebar"] .stDownloadButton > button:hover {{
+                filter: brightness(1.07);
+                transform: translateY(-1px);
+            }}
+
+            /* Slider di sidebar */
+            section[data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stThumbValue"] {{
+                color: {t['cyan_accent']} !important;
+                font-weight: 700 !important;
+                font-size: 0.78rem !important;
+            }}
+            section[data-testid="stSidebar"] [data-testid="stSlider"] [role="slider"] {{
+                background-color: {t['cyan_accent']} !important;
+                border: 2px solid {t['text_main']} !important;
+                width: 16px !important;
+                height: 16px !important;
+            }}
+
+            /* Expander & divider di sidebar */
+            section[data-testid="stSidebar"] [data-testid="stExpander"] {{
+                background-color: {t['card_bg']} !important;
+                border: 1px solid {t['border']} !important;
+                border-radius: 10px !important;
+            }}
+            section[data-testid="stSidebar"] hr {{
+                margin: 0.75rem 0 !important;
+                border-color: {t['grid']} !important;
+                opacity: 0.7;
+            }}
+
+            /* --- GLOBAL & KONTEN UTAMA --- */
             .stApp p, .stApp span, .stApp label, .stApp div, .stApp li,
             section[data-testid="stSidebar"] p,
             section[data-testid="stSidebar"] span,
@@ -136,6 +274,25 @@ def inject_custom_css(t: Dict[str, str]) -> None:
             .stButton > button:hover, .stDownloadButton > button:hover {{
                 border-color: {t['cyan_accent']} !important;
                 color: {t['cyan_accent']} !important;
+            }}
+
+            [data-baseweb="select"] > div {{
+                background-color: {t['card_bg']} !important;
+                border-color: {t['border']} !important;
+                border-radius: 8px !important;
+            }}
+            [data-baseweb="select"] span,
+            [data-baseweb="select"] div,
+            [data-baseweb="select"] input {{
+                color: {t['text_main']} !important;
+            }}
+            [data-baseweb="tag"] {{
+                background-color: {t['blue_primary']} !important;
+                color: #FFFFFF !important;
+                border-radius: 6px !important;
+            }}
+            [data-baseweb="tag"] span {{
+                color: #FFFFFF !important;
             }}
 
             .kpi-card {{
@@ -325,9 +482,17 @@ def render_sidebar(
     st.session_state.year_range = (clamped_start, clamped_end)
 
     with st.sidebar:
-        st.markdown("## 🌍 Intelijen Bencana Global")
-        st.caption("Dashboard Interaktif Bencana Dunia (1900–2021)")
+        st.markdown(
+            """
+            <div class="sb-brand">
+                <div class="sb-brand-title">🌍 Intelijen Bencana Global</div>
+                <div class="sb-brand-sub">Dashboard Interaktif Bencana Dunia (1900–2021)</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
+        st.markdown('<div class="sb-section-label">Navigasi Halaman</div>', unsafe_allow_html=True)
         page = st.radio(
             "Navigasi Halaman",
             options=[
@@ -340,16 +505,19 @@ def render_sidebar(
                 "7. Peringkat Negara",
             ],
             index=0,
+            label_visibility="collapsed",
         )
 
         st.markdown("---")
+        st.markdown('<div class="sb-section-label">🎨 Tema Tampilan</div>', unsafe_allow_html=True)
         st.selectbox(
-            "🎨 Tema Tampilan",
+            "Tema Tampilan",
             options=list(THEMES.keys()),
             key="ui_theme",
+            label_visibility="collapsed",
         )
 
-        st.markdown("### 🎛️ Filter Interaktif")
+        st.markdown('<div class="sb-section-label">🎛️ Filter Interaktif</div>', unsafe_allow_html=True)
 
         p_col1, p_col2, p_col3 = st.columns(3)
         if p_col1.button("Semua", use_container_width=True):
@@ -406,6 +574,28 @@ def render_sidebar(
             args=(min_yr, max_yr),
         )
 
+        y_min, y_max = st.session_state.year_range
+        filtered = df[(df["Year"] >= y_min) & (df["Year"] <= y_max)].copy()
+
+        if st.session_state.selected_types:
+            filtered = filtered[filtered["Disaster_Type_Clean"].isin(st.session_state.selected_types)]
+
+        if st.session_state.selected_regions:
+            filtered = filtered[filtered["Region_Clean"].isin(st.session_state.selected_regions)]
+
+        if st.session_state.selected_countries:
+            filtered = filtered[filtered["Country_Clean"].isin(st.session_state.selected_countries)]
+
+        st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
+        csv_bytes = filtered.to_csv(index=False).encode("utf-8")
+        st.download_button(
+            label="⬇️ Unduh Data Terfilter (CSV)",
+            data=csv_bytes,
+            file_name=f"data_bencana_terfilter_{y_min}_{y_max}.csv",
+            mime="text/csv",
+            use_container_width=True,
+        )
+
         st.markdown("---")
         with st.expander("📁 Informasi & Audit Dataset", expanded=False):
             st.write(f"**Sumber Data:** `{clean_audit.get('source_file', 'EM-DAT')}`")
@@ -415,27 +605,6 @@ def render_sidebar(
             st.write(f"**Koordinat Valid:** {clean_audit.get('valid_coordinate_rows', 0):,}")
             st.write(f"**Kolom Kerugian:** `{clean_audit.get('damage_column_detected', '-')}`")
             st.caption("Nilai kosong (NaN) dipertahankan apa adanya tanpa diubah menjadi 0.")
-
-    y_min, y_max = st.session_state.year_range
-    filtered = df[(df["Year"] >= y_min) & (df["Year"] <= y_max)].copy()
-
-    if st.session_state.selected_types:
-        filtered = filtered[filtered["Disaster_Type_Clean"].isin(st.session_state.selected_types)]
-
-    if st.session_state.selected_regions:
-        filtered = filtered[filtered["Region_Clean"].isin(st.session_state.selected_regions)]
-
-    if st.session_state.selected_countries:
-        filtered = filtered[filtered["Country_Clean"].isin(st.session_state.selected_countries)]
-
-    csv_bytes = filtered.to_csv(index=False).encode("utf-8")
-    st.sidebar.download_button(
-        label="⬇️ Unduh Data Terfilter (CSV)",
-        data=csv_bytes,
-        file_name=f"data_bencana_terfilter_{y_min}_{y_max}.csv",
-        mime="text/csv",
-        use_container_width=True,
-    )
 
     return page, filtered
 
