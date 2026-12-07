@@ -1,4 +1,4 @@
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -16,23 +16,33 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+NAV_PAGES = [
+    ("1. Ringkasan Utama", "01", "Ringkasan Utama"),
+    ("2. Peta Bencana Global", "02", "Peta Klik Interaktif"),
+    ("3. Analisis Tren Bencana", "03", "Tren & Dekade"),
+    ("4. Analisis Jenis Bencana", "04", "Jenis Bencana"),
+    ("5. Analisis Dampak Manusia", "05", "Dampak Jiwa"),
+    ("6. Analisis Kerugian Ekonomi", "06", "Kerugian Ekonomi"),
+    ("7. Peringkat Negara", "07", "Peringkat Negara"),
+]
 
-# Palet warna modern & cerah dengan kontras tinggi
+JUMP_PLACEHOLDER = "— Lompat cepat ke halaman analitik —"
+
 THEMES = {
     "Modern Slate Blue (Terang-Sejuk)": {
-        "bg_main": "#16263E",
-        "bg_sidebar": "#1D3252",
-        "card_bg": "#233C61",
-        "card_bg_alt": "#2B4873",
-        "border": "#4A70A6",
-        "grid": "#385987",
+        "bg_main": "#0D192B",
+        "bg_sidebar": "#112036",
+        "card_bg": "#172A46",
+        "card_bg_alt": "#1F375C",
+        "border": "#335585",
+        "grid": "#27436B",
         "blue_primary": "#3B82F6",
-        "cyan_accent": "#38BDF8",
+        "cyan_accent": "#22D3EE",
         "orange_accent": "#FB923C",
         "red_accent": "#F87171",
         "emerald_accent": "#34D399",
-        "text_main": "#FFFFFF",
-        "text_muted": "#E2E8F0",
+        "text_main": "#F8FAFC",
+        "text_muted": "#CBD5E1",
         "plotly_template": "plotly_dark",
     },
     "Clean Daylight (Latar Putih Cerah)": {
@@ -48,7 +58,7 @@ THEMES = {
         "red_accent": "#DC2626",
         "emerald_accent": "#059669",
         "text_main": "#0F172A",
-        "text_muted": "#334155",
+        "text_muted": "#475569",
         "plotly_template": "plotly_white",
     },
 }
@@ -100,146 +110,264 @@ def inject_custom_css(t: Dict[str, str]) -> None:
             [data-testid="stHeader"] {{
                 background: transparent !important;
             }}
+            .block-container {{
+                padding-top: 1.1rem !important;
+                padding-bottom: 2rem !important;
+            }}
 
-            /* --- MODERN SIDEBAR --- */
+            /* --- SIDEBAR KOTAK MODERN (TANPA BULLET RADIO) --- */
             section[data-testid="stSidebar"] {{
                 background: linear-gradient(180deg, {t['bg_sidebar']} 0%, {t['bg_main']} 100%) !important;
                 border-right: 1px solid {t['border']} !important;
+                min-width: 285px !important;
+                max-width: 325px !important;
             }}
             section[data-testid="stSidebar"] .block-container {{
-                padding: 1.15rem 1rem 1.8rem 1rem !important;
+                padding: 0.95rem 0.9rem 1.4rem 0.9rem !important;
             }}
 
             .sb-brand {{
-                background: linear-gradient(135deg, {t['card_bg']} 0%, {t['card_bg_alt']} 100%);
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                background: linear-gradient(135deg, {t['card_bg_alt']} 0%, {t['card_bg']} 100%);
                 border: 1px solid {t['border']};
-                border-left: 4px solid {t['cyan_accent']};
-                border-radius: 12px;
-                padding: 12px 14px;
-                margin-bottom: 12px;
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+                border-radius: 13px;
+                padding: 11px 12px;
+                margin-bottom: 10px;
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+            }}
+            .sb-logo-badge {{
+                width: 38px;
+                height: 38px;
+                border-radius: 10px;
+                background: linear-gradient(135deg, {t['cyan_accent']} 0%, {t['blue_primary']} 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.9rem;
+                font-weight: 900;
+                color: #07111F !important;
+                flex-shrink: 0;
             }}
             .sb-brand-title {{
-                font-size: 1.02rem;
-                font-weight: 800;
+                font-size: 0.95rem;
+                font-weight: 850;
                 color: {t['text_main']} !important;
-                letter-spacing: -0.01em;
-                margin: 0;
-                line-height: 1.25;
+                line-height: 1.2;
             }}
             .sb-brand-sub {{
-                font-size: 0.75rem;
-                color: {t['text_muted']} !important;
-                margin-top: 4px;
-                line-height: 1.35;
-            }}
-            .sb-section-label {{
-                font-size: 0.69rem;
-                font-weight: 800;
+                font-size: 0.66rem;
+                font-weight: 750;
                 text-transform: uppercase;
-                letter-spacing: 0.08em;
+                letter-spacing: 0.06em;
                 color: {t['cyan_accent']} !important;
-                margin: 12px 0 6px 2px;
+                margin-top: 2px;
             }}
 
-            /* Radio navigasi bergaya pill modern */
-            section[data-testid="stSidebar"] [role="radiogroup"] {{
-                gap: 5px !important;
+            .sb-section-label {{
+                font-size: 0.66rem;
+                font-weight: 850;
+                text-transform: uppercase;
+                letter-spacing: 0.09em;
+                color: {t['text_muted']} !important;
+                margin: 10px 0 6px 2px;
             }}
-            section[data-testid="stSidebar"] [role="radiogroup"] > label {{
-                background-color: transparent !important;
-                border: 1px solid transparent !important;
+
+            /* Sembunyikan lingkaran radio secara total & ubah setiap label jadi KOTAK TILE */
+            section[data-testid="stSidebar"] div[role="radiogroup"] {{
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 6px !important;
+            }}
+            section[data-testid="stSidebar"] div[role="radiogroup"] > label {{
+                position: relative !important;
+                display: flex !important;
+                align-items: center !important;
+                background: {t['card_bg']} !important;
+                border: 1px solid {t['border']} !important;
+                border-left: 3px solid transparent !important;
                 border-radius: 10px !important;
-                padding: 7px 11px !important;
+                padding: 8px 12px !important;
                 margin: 0 !important;
                 cursor: pointer !important;
-                transition: all 0.16s ease !important;
+                transition: all 0.15s ease !important;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14) !important;
             }}
-            section[data-testid="stSidebar"] [role="radiogroup"] > label:hover {{
-                background-color: {t['card_bg']} !important;
-                border-color: {t['border']} !important;
-                transform: translateX(2px);
+            section[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {{
+                background: {t['card_bg_alt']} !important;
+                border-color: {t['cyan_accent']} !important;
+                transform: translateX(3px);
             }}
-            section[data-testid="stSidebar"] [role="radiogroup"] > label[data-checked="true"] {{
-                background: linear-gradient(90deg, {t['card_bg_alt']} 0%, {t['card_bg']} 100%) !important;
+            section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked),
+            section[data-testid="stSidebar"] div[role="radiogroup"] > label[data-checked="true"] {{
+                background: linear-gradient(90deg, rgba(34, 211, 238, 0.20) 0%, {t['card_bg_alt']} 100%) !important;
                 border: 1px solid {t['cyan_accent']} !important;
-                box-shadow: 0 2px 8px rgba(56, 189, 248, 0.15);
+                border-left: 4px solid {t['cyan_accent']} !important;
+                box-shadow: 0 4px 12px rgba(34, 211, 238, 0.18) !important;
             }}
-            section[data-testid="stSidebar"] [role="radiogroup"] > label > div:first-child {{
+            section[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child,
+            section[data-testid="stSidebar"] div[role="radiogroup"] > label > span:first-child,
+            section[data-testid="stSidebar"] div[role="radiogroup"] input[type="radio"] {{
                 display: none !important;
+                width: 0 !important;
+                height: 0 !important;
+                opacity: 0 !important;
+                position: absolute !important;
             }}
-            section[data-testid="stSidebar"] [role="radiogroup"] label p {{
-                font-size: 0.84rem !important;
-                font-weight: 600 !important;
+            section[data-testid="stSidebar"] div[role="radiogroup"] label p {{
+                font-size: 0.82rem !important;
+                font-weight: 700 !important;
                 color: {t['text_main']} !important;
+                margin: 0 !important;
             }}
 
-            /* Tombol di sidebar */
+            .sb-filter-card {{
+                background: {t['card_bg']};
+                border: 1px solid {t['border']};
+                border-radius: 12px;
+                padding: 10px 10px 8px 10px;
+                margin-bottom: 8px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+            }}
+
+            .sb-verified-box {{
+                background: linear-gradient(145deg, {t['card_bg']} 0%, {t['card_bg_alt']} 100%);
+                border: 1px solid {t['border']};
+                border-left: 3px solid {t['emerald_accent']};
+                border-radius: 12px;
+                padding: 10px 12px;
+                margin-top: 8px;
+            }}
+            .sb-verified-title {{
+                font-size: 0.75rem;
+                font-weight: 850;
+                color: {t['emerald_accent']} !important;
+                margin-bottom: 3px;
+            }}
+            .sb-verified-text {{
+                font-size: 0.71rem;
+                color: {t['text_muted']} !important;
+                line-height: 1.38;
+            }}
+
             section[data-testid="stSidebar"] .stButton > button {{
-                background-color: {t['card_bg']} !important;
+                background-color: {t['card_bg_alt']} !important;
                 color: {t['text_main']} !important;
                 border: 1px solid {t['border']} !important;
                 border-radius: 8px !important;
-                font-size: 0.76rem !important;
-                font-weight: 700 !important;
-                padding: 0.36rem 0.5rem !important;
+                font-size: 0.74rem !important;
+                font-weight: 750 !important;
+                padding: 0.34rem 0.45rem !important;
                 white-space: nowrap !important;
                 overflow: hidden !important;
                 text-overflow: ellipsis !important;
-                transition: all 0.15s ease !important;
             }}
             section[data-testid="stSidebar"] .stButton > button:hover {{
-                background-color: {t['card_bg_alt']} !important;
                 border-color: {t['cyan_accent']} !important;
                 color: {t['cyan_accent']} !important;
             }}
 
-            /* Tombol download CSV utama di sidebar */
-            section[data-testid="stSidebar"] .stDownloadButton > button {{
+            section[data-testid="stSidebar"] .stDownloadButton > button,
+            .stDownloadButton > button {{
                 background: linear-gradient(135deg, {t['blue_primary']} 0%, {t['cyan_accent']} 100%) !important;
-                color: #FFFFFF !important;
+                color: #07111F !important;
                 border: none !important;
-                border-radius: 10px !important;
-                font-size: 0.80rem !important;
-                font-weight: 700 !important;
-                padding: 0.5rem 0.75rem !important;
-                box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-                transition: all 0.15s ease !important;
+                border-radius: 9px !important;
+                font-size: 0.79rem !important;
+                font-weight: 850 !important;
+                padding: 0.45rem 0.75rem !important;
             }}
-            section[data-testid="stSidebar"] .stDownloadButton > button p {{
-                color: #FFFFFF !important;
-            }}
-            section[data-testid="stSidebar"] .stDownloadButton > button:hover {{
-                filter: brightness(1.07);
-                transform: translateY(-1px);
+            section[data-testid="stSidebar"] .stDownloadButton > button p,
+            .stDownloadButton > button p {{
+                color: #07111F !important;
+                font-weight: 850 !important;
             }}
 
-            /* Slider di sidebar */
             section[data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stThumbValue"] {{
                 color: {t['cyan_accent']} !important;
-                font-weight: 700 !important;
-                font-size: 0.78rem !important;
+                font-weight: 800 !important;
+                font-size: 0.75rem !important;
             }}
             section[data-testid="stSidebar"] [data-testid="stSlider"] [role="slider"] {{
                 background-color: {t['cyan_accent']} !important;
                 border: 2px solid {t['text_main']} !important;
-                width: 16px !important;
-                height: 16px !important;
+                width: 15px !important;
+                height: 15px !important;
             }}
 
-            /* Expander & divider di sidebar */
             section[data-testid="stSidebar"] [data-testid="stExpander"] {{
                 background-color: {t['card_bg']} !important;
                 border: 1px solid {t['border']} !important;
-                border-radius: 10px !important;
+                border-radius: 11px !important;
             }}
             section[data-testid="stSidebar"] hr {{
-                margin: 0.75rem 0 !important;
+                margin: 0.65rem 0 !important;
                 border-color: {t['grid']} !important;
-                opacity: 0.7;
+                opacity: 0.75;
             }}
 
-            /* --- GLOBAL & KONTEN UTAMA --- */
+            /* --- HEADER & CARDS --- */
+            .hero-terminal {{
+                background: linear-gradient(135deg, {t['card_bg_alt']} 0%, {t['card_bg']} 65%, {t['bg_sidebar']} 100%);
+                border: 1px solid {t['border']};
+                border-radius: 15px;
+                padding: 18px 22px;
+                margin-bottom: 12px;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            }}
+            .hero-badge {{
+                display: inline-block;
+                font-size: 0.68rem;
+                font-weight: 800;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: {t['emerald_accent']} !important;
+                background: rgba(52, 211, 153, 0.12);
+                border: 1px solid rgba(52, 211, 153, 0.35);
+                padding: 3px 10px;
+                border-radius: 999px;
+                margin-bottom: 8px;
+            }}
+            .hero-title {{
+                font-size: 1.42rem;
+                font-weight: 850;
+                color: {t['text_main']} !important;
+                margin: 0 0 4px 0;
+            }}
+            .hero-sub {{
+                font-size: 0.87rem;
+                color: {t['text_muted']} !important;
+                margin: 0;
+                line-height: 1.45;
+            }}
+            .index-box {{
+                background: {t['bg_main']};
+                border: 1px solid {t['border']};
+                border-radius: 12px;
+                padding: 12px 15px;
+                text-align: right;
+            }}
+            .index-label {{
+                font-size: 0.65rem;
+                font-weight: 850;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: {t['cyan_accent']} !important;
+            }}
+            .index-score {{
+                font-size: 1.62rem;
+                font-weight: 900;
+                color: {t['text_main']} !important;
+                line-height: 1.15;
+                margin-top: 2px;
+            }}
+            .index-caption {{
+                font-size: 0.73rem;
+                color: {t['text_muted']} !important;
+                margin-top: 2px;
+            }}
+
             .stApp p, .stApp span, .stApp label, .stApp div, .stApp li,
             section[data-testid="stSidebar"] p,
             section[data-testid="stSidebar"] span,
@@ -251,39 +379,29 @@ def inject_custom_css(t: Dict[str, str]) -> None:
             [data-testid="stWidgetLabel"] p {{
                 color: {t['text_main']} !important;
             }}
-
             .stCaption, [data-testid="stCaptionContainer"] {{
                 color: {t['text_muted']} !important;
             }}
-
-            [role="radiogroup"] label p,
-            [data-testid="stCheckbox"] label p {{
-                color: {t['text_main']} !important;
-                font-weight: 500 !important;
-            }}
-
-            .stButton > button, .stDownloadButton > button {{
-                background-color: {t['card_bg_alt']} !important;
+            .stButton > button {{
+                background-color: {t['card_bg']} !important;
                 color: {t['text_main']} !important;
                 border: 1px solid {t['border']} !important;
                 border-radius: 8px !important;
-                font-weight: 600 !important;
-                padding: 0.35rem 0.6rem !important;
+                font-weight: 650 !important;
+                padding: 0.36rem 0.65rem !important;
                 white-space: nowrap !important;
             }}
-            .stButton > button:hover, .stDownloadButton > button:hover {{
+            .stButton > button:hover {{
                 border-color: {t['cyan_accent']} !important;
                 color: {t['cyan_accent']} !important;
             }}
-
-            [data-baseweb="select"] > div {{
+            [data-baseweb="select"] > div, .stTextInput input {{
                 background-color: {t['card_bg']} !important;
                 border-color: {t['border']} !important;
                 border-radius: 8px !important;
+                color: {t['text_main']} !important;
             }}
-            [data-baseweb="select"] span,
-            [data-baseweb="select"] div,
-            [data-baseweb="select"] input {{
+            [data-baseweb="select"] span, [data-baseweb="select"] div, [data-baseweb="select"] input {{
                 color: {t['text_main']} !important;
             }}
             [data-baseweb="tag"] {{
@@ -300,35 +418,29 @@ def inject_custom_css(t: Dict[str, str]) -> None:
                 border: 1px solid {t['border']};
                 border-top: 4px solid {t['cyan_accent']};
                 border-radius: 14px;
-                padding: 16px 18px;
+                padding: 15px 17px;
                 margin-bottom: 12px;
                 box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
             }}
-            .kpi-card.accent-orange {{
-                border-top-color: {t['orange_accent']};
-            }}
-            .kpi-card.accent-red {{
-                border-top-color: {t['red_accent']};
-            }}
-            .kpi-card.accent-emerald {{
-                border-top-color: {t['emerald_accent']};
-            }}
+            .kpi-card.accent-orange {{ border-top-color: {t['orange_accent']}; }}
+            .kpi-card.accent-red {{ border-top-color: {t['red_accent']}; }}
+            .kpi-card.accent-emerald {{ border-top-color: {t['emerald_accent']}; }}
             .kpi-title {{
-                font-size: 0.78rem;
+                font-size: 0.73rem;
                 text-transform: uppercase;
                 letter-spacing: 0.06em;
                 color: {t['text_muted']} !important;
-                margin-bottom: 6px;
-                font-weight: 700;
+                margin-bottom: 5px;
+                font-weight: 750;
             }}
             .kpi-value {{
-                font-size: 1.6rem;
-                font-weight: 800;
+                font-size: 1.5rem;
+                font-weight: 850;
                 color: {t['text_main']} !important;
                 line-height: 1.2;
             }}
             .kpi-sub {{
-                font-size: 0.80rem;
+                font-size: 0.77rem;
                 color: {t['text_muted']} !important;
                 margin-top: 6px;
             }}
@@ -339,22 +451,32 @@ def inject_custom_css(t: Dict[str, str]) -> None:
                 border-left: 4px solid {t['cyan_accent']};
                 border-radius: 12px;
                 padding: 16px 20px;
-                margin-top: 6px;
+                margin-top: 4px;
                 margin-bottom: 14px;
+            }}
+            .country-focus-box {{
+                background: linear-gradient(145deg, {t['card_bg_alt']} 0%, {t['card_bg']} 100%);
+                border: 1px solid {t['cyan_accent']};
+                border-left: 5px solid {t['emerald_accent']};
+                border-radius: 14px;
+                padding: 16px 20px;
+                margin-top: 10px;
+                margin-bottom: 14px;
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
             }}
             .banner-filter {{
                 background-color: {t['card_bg']};
                 border: 1px solid {t['border']};
                 border-radius: 10px;
-                padding: 10px 16px;
+                padding: 9px 15px;
                 margin-bottom: 14px;
-                font-size: 0.90rem;
+                font-size: 0.85rem;
                 color: {t['text_main']} !important;
             }}
             .section-note {{
                 color: {t['text_muted']} !important;
-                font-size: 0.92rem;
-                margin-top: -6px;
+                font-size: 0.90rem;
+                margin-top: -4px;
                 margin-bottom: 14px;
             }}
         </style>
@@ -402,16 +524,16 @@ def render_kpi_card(title: str, value: str, subtitle: str = "", accent: str = "b
     )
 
 
-def style_plotly_fig(fig: go.Figure, height: int = 410, title: str = "") -> go.Figure:
+def style_plotly_fig(fig: go.Figure, height: int = 400, title: str = "") -> go.Figure:
     t = get_theme()
     fig.update_layout(
         template=t["plotly_template"],
         paper_bgcolor=t["card_bg"],
         plot_bgcolor=t["card_bg"],
         font=dict(color=t["text_main"], size=12),
-        title=dict(text=title, font=dict(size=15, color=t["text_main"]), x=0.015),
+        title=dict(text=title, font=dict(size=14, color=t["text_main"]), x=0.015),
         height=height,
-        margin=dict(l=24, r=24, t=52 if title else 30, b=30),
+        margin=dict(l=20, r=72, t=48 if title else 28, b=30),
         hoverlabel=dict(bgcolor=t["card_bg_alt"], font_color=t["text_main"], bordercolor=t["cyan_accent"]),
         legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(color=t["text_main"])),
     )
@@ -421,11 +543,15 @@ def style_plotly_fig(fig: go.Figure, height: int = 410, title: str = "") -> go.F
 
 
 @st.cache_data(show_spinner="Memuat dan memproses dataset bencana 1900–2021...")
-def load_cached_data() -> Tuple[pd.DataFrame, Dict[str, Any], Dict[str, Any]]:
-    return preprocess_disaster_data(uploaded_file=None, save_processed=True)
+def load_cached_data(upload_token: Optional[str], uploaded_file: Any) -> Tuple[pd.DataFrame, Dict[str, Any], Dict[str, Any]]:
+    return preprocess_disaster_data(uploaded_file=uploaded_file, save_processed=True)
 
 
 def init_filter_state(min_yr: int, max_yr: int) -> None:
+    if "active_page" not in st.session_state:
+        st.session_state.active_page = NAV_PAGES[0][0]
+    if "jump_selector" not in st.session_state:
+        st.session_state.jump_selector = JUMP_PLACEHOLDER
     if "year_range" not in st.session_state:
         st.session_state.year_range = (min_yr, max_yr)
     if "selected_types" not in st.session_state:
@@ -436,6 +562,17 @@ def init_filter_state(min_yr: int, max_yr: int) -> None:
         st.session_state.selected_regions = []
     if "ui_theme" not in st.session_state:
         st.session_state.ui_theme = "Modern Slate Blue (Terang-Sejuk)"
+    if "show_upload_panel" not in st.session_state:
+        st.session_state.show_upload_panel = False
+    if "map_clicked_country" not in st.session_state:
+        st.session_state.map_clicked_country = None
+
+
+def _sync_jump_page() -> None:
+    chosen = st.session_state.get("jump_selector", JUMP_PLACEHOLDER)
+    if chosen and chosen != JUMP_PLACEHOLDER:
+        st.session_state.active_page = chosen
+        st.session_state.jump_selector = JUMP_PLACEHOLDER
 
 
 def reset_filters(min_yr: int, max_yr: int) -> None:
@@ -443,35 +580,141 @@ def reset_filters(min_yr: int, max_yr: int) -> None:
     st.session_state.selected_types = []
     st.session_state.selected_countries = []
     st.session_state.selected_regions = []
+    st.session_state.map_clicked_country = None
 
 
-def render_active_filter_banner(df_filtered: pd.DataFrame, total_raw_clean: int) -> None:
+def apply_master_filter(df: pd.DataFrame) -> pd.DataFrame:
+    """Master Fit: menerapkan seluruh filter aktif secara seragam ke dataset."""
     y_min, y_max = st.session_state.year_range
-    types_txt = ", ".join(st.session_state.selected_types) if st.session_state.selected_types else "Semua Jenis"
-    regions_txt = ", ".join(st.session_state.selected_regions) if st.session_state.selected_regions else "Semua Wilayah"
-    countries_txt = ", ".join(st.session_state.selected_countries) if st.session_state.selected_countries else "Semua Negara"
-    pct_rows = (len(df_filtered) / total_raw_clean * 100) if total_raw_clean > 0 else 0.0
+    filtered = df[(df["Year"] >= y_min) & (df["Year"] <= y_max)].copy()
+
+    if st.session_state.selected_types:
+        filtered = filtered[filtered["Disaster_Type_Clean"].isin(st.session_state.selected_types)]
+    if st.session_state.selected_regions:
+        filtered = filtered[filtered["Region_Clean"].isin(st.session_state.selected_regions)]
+    if st.session_state.selected_countries:
+        filtered = filtered[filtered["Country_Clean"].isin(st.session_state.selected_countries)]
+    return filtered
+
+
+def compute_severity_index(df_filtered: pd.DataFrame, df_full: pd.DataFrame) -> Tuple[float, str]:
+    if df_filtered.empty or len(df_full) == 0:
+        return 0.0, "Tidak Ada Data"
+    ev_ratio = len(df_filtered) / len(df_full)
+    death_ratio = (
+        df_filtered["Deaths_Clean"].sum() / max(1.0, df_full["Deaths_Clean"].sum())
+        if df_full["Deaths_Clean"].notna().any() else 0.0
+    )
+    dmg_ratio = (
+        df_filtered["Damage_Million_USD"].sum() / max(1.0, df_full["Damage_Million_USD"].sum())
+        if df_full["Damage_Million_USD"].notna().any() else 0.0
+    )
+    score = min(100.0, round((0.4 * ev_ratio + 0.35 * death_ratio + 0.25 * dmg_ratio) * 100.0, 1))
+    if score >= 75:
+        label = "Sangat Tinggi (Cakupan Dominan)"
+    elif score >= 40:
+        label = "Menengah–Tinggi"
+    elif score >= 15:
+        label = "Terfokus / Regional"
+    else:
+        label = "Spesifik / Terbatas"
+    return score, label
+
+
+def render_top_command_bar(
+    df_filtered: pd.DataFrame,
+    df_full: pd.DataFrame,
+    clean_audit: Dict[str, Any],
+) -> Optional[Any]:
+    t = get_theme()
+    y_min, y_max = st.session_state.year_range
+    score, score_label = compute_severity_index(df_filtered, df_full)
+
+    c_search, c_upload, c_reset, c_export = st.columns([2.2, 0.9, 0.85, 1.05])
+    with c_search:
+        st.selectbox(
+            "Lompat ke Halaman / Modul",
+            options=[JUMP_PLACEHOLDER] + [p[0] for p in NAV_PAGES],
+            key="jump_selector",
+            on_change=_sync_jump_page,
+            label_visibility="collapsed",
+        )
+
+    with c_upload:
+        if st.button("📂 Muat CSV", use_container_width=True):
+            st.session_state.show_upload_panel = not st.session_state.show_upload_panel
+
+    with c_reset:
+        min_yr = int(df_full["Year"].min()) if not df_full.empty else 1900
+        max_yr = int(df_full["Year"].max()) if not df_full.empty else 2021
+        st.button("↺ Reset", use_container_width=True, on_click=reset_filters, args=(min_yr, max_yr))
+
+    with c_export:
+        st.download_button(
+            label="⬇️ Ekspor CSV",
+            data=df_filtered.to_csv(index=False).encode("utf-8"),
+            file_name=f"bencana_master_fit_{y_min}_{y_max}.csv",
+            mime="text/csv",
+            use_container_width=True,
+        )
+
+    uploaded_obj = None
+    if st.session_state.show_upload_panel:
+        uploaded_obj = st.file_uploader(
+            "Unggah dataset kustom (.csv, .xlsx, .zip) untuk menyelaraskan Master Fit",
+            type=["csv", "xlsx", "xls", "zip"],
+        )
 
     st.markdown(
         f"""
-        <div class="banner-filter">
-            <strong>📌 Cakupan Analisis Aktif:</strong>
-            Periode <b>{y_min}–{y_max}</b> &nbsp;|&nbsp;
-            Jenis: <b>{types_txt}</b> &nbsp;|&nbsp;
-            Wilayah: <b>{regions_txt}</b> &nbsp;|&nbsp;
-            Negara: <b>{countries_txt}</b> &nbsp;|&nbsp;
-            Data Ditampilkan: <b>{len(df_filtered):,} dari {total_raw_clean:,} kejadian ({pct_rows:.1f}%)</b>
+        <div class="hero-terminal">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;">
+                <div style="flex:1; min-width:260px;">
+                    <div class="hero-badge">GLOBAL DISASTER INTELLIGENCE TERMINAL • {y_min}–{y_max} ({y_max - y_min + 1} TAHUN)</div>
+                    <h1 class="hero-title">Intelijen Bencana Global &amp; Analisis Dampak</h1>
+                    <p class="hero-sub">
+                        Pemantauan terpadu frekuensi kejadian, korban jiwa, penduduk terdampak, dan kerugian ekonomi berbasis data historis EM-DAT dengan sinkronisasi <b>Master Fit</b>.
+                    </p>
+                </div>
+                <div class="index-box">
+                    <div class="index-label">MASTER COVERAGE &amp; IMPACT INDEX</div>
+                    <div class="index-score">{score:.1f}<span style="font-size:0.95rem; color:{t['text_muted']};">/100</span></div>
+                    <div class="index-caption">{score_label}</div>
+                </div>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    types_txt = ", ".join(st.session_state.selected_types) if st.session_state.selected_types else "Semua Jenis"
+    regions_txt = ", ".join(st.session_state.selected_regions) if st.session_state.selected_regions else "Semua Wilayah"
+    countries_txt = ", ".join(st.session_state.selected_countries) if st.session_state.selected_countries else "Semua Negara"
+    pct_rows = (len(df_filtered) / len(df_full) * 100) if len(df_full) > 0 else 0.0
+
+    st.markdown(
+        f"""
+        <div class="banner-filter">
+            <strong>📌 Master Fit Aktif:</strong>
+            Periode <b>{y_min}–{y_max}</b> &nbsp;|&nbsp;
+            Jenis: <b>{types_txt}</b> &nbsp;|&nbsp;
+            Wilayah: <b>{regions_txt}</b> &nbsp;|&nbsp;
+            Negara: <b>{countries_txt}</b> &nbsp;|&nbsp;
+            Cakupan: <b>{len(df_filtered):,} / {len(df_full):,} kejadian ({pct_rows:.1f}%)</b> &nbsp;|&nbsp;
+            Sumber: <b>{clean_audit.get('source_file', 'EM-DAT')}</b>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    return uploaded_obj
 
 
 def render_sidebar(
     df: pd.DataFrame,
     raw_audit: Dict[str, Any],
     clean_audit: Dict[str, Any],
-) -> Tuple[str, pd.DataFrame]:
+) -> str:
     min_yr = int(df["Year"].min()) if not df.empty else 1900
     max_yr = int(df["Year"].max()) if not df.empty else 2021
     init_filter_state(min_yr, max_yr)
@@ -481,35 +724,34 @@ def render_sidebar(
     clamped_end = max(clamped_start, min(int(cur_end), max_yr))
     st.session_state.year_range = (clamped_start, clamped_end)
 
+    page_labels = [p[0] for p in NAV_PAGES]
+    if st.session_state.active_page not in page_labels:
+        st.session_state.active_page = page_labels[0]
+
     with st.sidebar:
         st.markdown(
             """
             <div class="sb-brand">
-                <div class="sb-brand-title">🌍 Intelijen Bencana Global</div>
-                <div class="sb-brand-sub">Dashboard Interaktif Bencana Dunia (1900–2021)</div>
+                <div class="sb-logo-badge">GDI</div>
+                <div>
+                    <div class="sb-brand-title">GeoDisaster Intel</div>
+                    <div class="sb-brand-sub">ENTERPRISE EM-DAT • 1900–2021</div>
+                </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        st.markdown('<div class="sb-section-label">Navigasi Halaman</div>', unsafe_allow_html=True)
-        page = st.radio(
-            "Navigasi Halaman",
-            options=[
-                "1. Ringkasan Utama",
-                "2. Peta Bencana Global",
-                "3. Analisis Tren Bencana",
-                "4. Analisis Jenis Bencana",
-                "5. Analisis Dampak Manusia",
-                "6. Analisis Kerugian Ekonomi",
-                "7. Peringkat Negara",
-            ],
-            index=0,
+        st.markdown('<div class="sb-section-label">Ruang Kerja (Kotak Navigasi)</div>', unsafe_allow_html=True)
+        selected_page = st.radio(
+            "Ruang Kerja",
+            options=page_labels,
+            key="active_page",
             label_visibility="collapsed",
         )
 
-        st.markdown("---")
-        st.markdown('<div class="sb-section-label">🎨 Tema Tampilan</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sb-section-label">Tema &amp; Preset Tahun</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sb-filter-card">', unsafe_allow_html=True)
         st.selectbox(
             "Tema Tampilan",
             options=list(THEMES.keys()),
@@ -517,15 +759,16 @@ def render_sidebar(
             label_visibility="collapsed",
         )
 
-        st.markdown('<div class="sb-section-label">🎛️ Filter Interaktif</div>', unsafe_allow_html=True)
-
         p_col1, p_col2, p_col3 = st.columns(3)
         if p_col1.button("Semua", use_container_width=True):
             st.session_state.year_range = (min_yr, max_yr)
+            st.rerun()
         if p_col2.button("1900–69", use_container_width=True):
             st.session_state.year_range = (min_yr, min(1969, max_yr))
+            st.rerun()
         if p_col3.button("1970–21", use_container_width=True):
             st.session_state.year_range = (max(1970, min_yr), max_yr)
+            st.rerun()
 
         st.slider(
             "Rentang Tahun",
@@ -533,13 +776,16 @@ def render_sidebar(
             max_value=max_yr,
             key="year_range",
         )
+        st.markdown("</div>", unsafe_allow_html=True)
 
+        st.markdown('<div class="sb-section-label">Filter Dimensi Master Fit</div>', unsafe_allow_html=True)
+        st.markdown('<div class="sb-filter-card">', unsafe_allow_html=True)
         all_types = sorted(df["Disaster_Type_Clean"].dropna().unique().tolist())
         st.multiselect(
             "Jenis Bencana",
             options=all_types,
             key="selected_types",
-            placeholder="Pilih jenis bencana...",
+            placeholder="Semua jenis bencana...",
         )
 
         all_regions = sorted(df["Region_Clean"].dropna().unique().tolist())
@@ -547,7 +793,7 @@ def render_sidebar(
             "Wilayah Geografis",
             options=all_regions,
             key="selected_regions",
-            placeholder="Pilih wilayah...",
+            placeholder="Semua wilayah...",
         )
 
         if st.session_state.selected_regions:
@@ -564,54 +810,45 @@ def render_sidebar(
             "Negara",
             options=all_countries,
             key="selected_countries",
-            placeholder="Pilih negara...",
+            placeholder="Semua negara...",
         )
 
         st.button(
-            "🔄 Atur Ulang Semua Filter",
+            "🔄 Atur Ulang Master Filter",
             use_container_width=True,
             on_click=reset_filters,
             args=(min_yr, max_yr),
         )
+        st.markdown("</div>", unsafe_allow_html=True)
 
-        y_min, y_max = st.session_state.year_range
-        filtered = df[(df["Year"] >= y_min) & (df["Year"] <= y_max)].copy()
-
-        if st.session_state.selected_types:
-            filtered = filtered[filtered["Disaster_Type_Clean"].isin(st.session_state.selected_types)]
-
-        if st.session_state.selected_regions:
-            filtered = filtered[filtered["Region_Clean"].isin(st.session_state.selected_regions)]
-
-        if st.session_state.selected_countries:
-            filtered = filtered[filtered["Country_Clean"].isin(st.session_state.selected_countries)]
-
-        st.markdown("<div style='height: 6px;'></div>", unsafe_allow_html=True)
-        csv_bytes = filtered.to_csv(index=False).encode("utf-8")
-        st.download_button(
-            label="⬇️ Unduh Data Terfilter (CSV)",
-            data=csv_bytes,
-            file_name=f"data_bencana_terfilter_{y_min}_{y_max}.csv",
-            mime="text/csv",
-            use_container_width=True,
-        )
-
-        st.markdown("---")
-        with st.expander("📁 Informasi & Audit Dataset", expanded=False):
-            st.write(f"**Sumber Data:** `{clean_audit.get('source_file', 'EM-DAT')}`")
+        with st.expander("📁 Audit Kualitas Dataset", expanded=False):
+            st.write(f"**Sumber:** `{clean_audit.get('source_file', 'EM-DAT')}`")
             st.write(f"**Baris Mentah:** {raw_audit['rows']:,} | **Kolom:** {raw_audit['columns_count']}")
             st.write(f"**Baris Bersih:** {clean_audit.get('rows', 0):,}")
             st.write(f"**Duplikat Dihapus:** {clean_audit.get('removed_duplicates', 0):,}")
             st.write(f"**Koordinat Valid:** {clean_audit.get('valid_coordinate_rows', 0):,}")
             st.write(f"**Kolom Kerugian:** `{clean_audit.get('damage_column_detected', '-')}`")
-            st.caption("Nilai kosong (NaN) dipertahankan apa adanya tanpa diubah menjadi 0.")
+            st.caption("Nilai kosong (NaN) dipertahankan tanpa diubah menjadi 0.")
 
-    return page, filtered
+        st.markdown(
+            f"""
+            <div class="sb-verified-box">
+                <div class="sb-verified-title">● Dataset Terverifikasi</div>
+                <div class="sb-verified-text">
+                    EM-DAT Historis ({clean_audit.get('year_range', '1900–2021')}).
+                    Klik titik/negara pada peta untuk inspeksi instan &amp; sinkronisasi Master Fit.
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    return selected_page
 
 
 def page_overview(df_filtered: pd.DataFrame, clean_audit: Dict[str, Any]) -> None:
     t = get_theme()
-    st.markdown("## 📊 Halaman 1: Ringkasan Utama")
+    st.markdown("## 📊 Ringkasan Eksekutif")
     st.markdown(
         '<p class="section-note">Ringkasan interaktif frekuensi bencana global, korban jiwa, penduduk terdampak, kerugian ekonomi, serta sorotan temuan utama.</p>',
         unsafe_allow_html=True,
@@ -637,10 +874,10 @@ def page_overview(df_filtered: pd.DataFrame, clean_audit: Dict[str, Any]) -> Non
         render_kpi_card("Total Kerugian Ekonomi", format_million_usd(total_damage_m), f"Tercatat pada {avail_e:,} kejadian", "emerald")
 
     if df_filtered.empty:
-        st.warning("Tidak ada data yang sesuai dengan kombinasi filter saat ini.")
+        st.warning("Tidak ada data yang sesuai dengan kombinasi Master Filter saat ini.")
         return
 
-    col_left, col_right = st.columns([1.3, 1])
+    col_left, col_right = st.columns([1.25, 1])
 
     with col_left:
         yearly_counts = df_filtered.groupby("Year", as_index=False).size().rename(columns={"size": "Jumlah Kejadian"})
@@ -656,7 +893,7 @@ def page_overview(df_filtered: pd.DataFrame, clean_audit: Dict[str, Any]) -> Non
                 name="Kejadian Tahunan",
                 line=dict(color=t["cyan_accent"], width=2.5),
                 fill="tozeroy",
-                fillcolor="rgba(56, 189, 248, 0.16)",
+                fillcolor="rgba(34, 211, 238, 0.14)",
             )
         )
         fig_trend.add_trace(
@@ -678,7 +915,7 @@ def page_overview(df_filtered: pd.DataFrame, clean_audit: Dict[str, Any]) -> Non
             bordercolor=t["orange_accent"],
             font=dict(color=t["text_main"], size=11),
         )
-        style_plotly_fig(fig_trend, height=390, title="Tren Kejadian Bencana per Tahun & Rata-Rata 5 Tahun")
+        style_plotly_fig(fig_trend, height=400, title="Tren Kejadian Bencana per Tahun & Rata-Rata 5 Tahun")
         st.plotly_chart(fig_trend, use_container_width=True)
 
     with col_right:
@@ -700,7 +937,7 @@ def page_overview(df_filtered: pd.DataFrame, clean_audit: Dict[str, Any]) -> Non
         )
         fig_types.update_traces(textposition="outside", cliponaxis=False)
         fig_types.update_layout(showlegend=False)
-        style_plotly_fig(fig_types, height=390, title="Distribusi Kejadian Berdasarkan Jenis Bencana")
+        style_plotly_fig(fig_types, height=400, title="Distribusi Kejadian Berdasarkan Jenis Bencana")
         st.plotly_chart(fig_types, use_container_width=True)
 
     col_bot_l, col_bot_r = st.columns([1.2, 1])
@@ -747,7 +984,7 @@ def page_overview(df_filtered: pd.DataFrame, clean_audit: Dict[str, Any]) -> Non
         )
 
         st.markdown('<div class="insight-box">', unsafe_allow_html=True)
-        st.markdown("#### 💡 Ringkasan Temuan Utama (Data Terfilter)")
+        st.markdown("#### 💡 Ringkasan Temuan Utama (Master Fit)")
         st.markdown(f"- **Bencana Paling Sering:** **{top_type}** ({top_type_n:,} kejadian / **{top_type_pct:.1f}%**).")
         st.markdown(f"- **Negara Paling Sering Terdampak:** **{top_country}** ({top_country_n:,} kejadian).")
         st.markdown(f"- **Tahun Puncak Kejadian:** **{int(peak_row['Year'])}** ({int(peak_row['Jumlah Kejadian']):,} kejadian).")
@@ -760,16 +997,83 @@ def page_overview(df_filtered: pd.DataFrame, clean_audit: Dict[str, Any]) -> Non
         st.markdown("</div>", unsafe_allow_html=True)
 
 
+def render_clicked_country_inspector(country_name: str, work_df: pd.DataFrame) -> None:
+    """Menampilkan panel interaktif saat pengguna mengklik negara/titik pada peta."""
+    t = get_theme()
+    c_df = work_df[work_df["Country_Clean"] == country_name].copy()
+    if c_df.empty:
+        return
+
+    c_events = len(c_df)
+    c_deaths = c_df["Deaths_Clean"].sum(min_count=1)
+    c_affected = c_df["Affected_Clean"].sum(min_count=1)
+    c_damage_m = c_df["Damage_Million_USD"].sum(min_count=1)
+    top_hazard = c_df["Disaster_Type_Clean"].value_counts().index[0]
+    region_name = c_df["Region_Clean"].mode().iloc[0] if not c_df["Region_Clean"].mode().empty else "Tidak Diketahui"
+
+    st.markdown(
+        f"""
+        <div class="country-focus-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div>
+                    <span style="font-size:0.7rem; font-weight:850; letter-spacing:0.08em; color:{t['cyan_accent']}; text-transform:uppercase;">
+                        🎯 INSPEKSI KLIK PETA INTERAKTIF
+                    </span>
+                    <h3 style="margin:2px 0 0 0; font-size:1.25rem; font-weight:850; color:{t['text_main']};">
+                        {country_name} <span style="font-size:0.85rem; font-weight:600; color:{t['text_muted']};">• {region_name}</span>
+                    </h3>
+                </div>
+                <div style="font-size:0.84rem; color:{t['text_muted']};">
+                    Bencana Dominan: <b style="color:{t['emerald_accent']};">{top_hazard}</b>
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    k1, k2, k3, k4 = st.columns(4)
+    with k1:
+        render_kpi_card("Kejadian Negara", format_number(c_events), f"Dominan: {top_hazard}", "blue")
+    with k2:
+        render_kpi_card("Korban Meninggal", format_number(c_deaths), f"Pada {country_name}", "red")
+    with k3:
+        render_kpi_card("Penduduk Terdampak", format_number(c_affected), f"Pada {country_name}", "orange")
+    with k4:
+        render_kpi_card("Kerugian Ekonomi", format_million_usd(c_damage_m), f"Pada {country_name}", "emerald")
+
+    col_act1, col_act2, col_spacer = st.columns([1.2, 1.2, 2.6])
+    with col_act1:
+        if st.button(f"📌 Kunci '{country_name}' ke Master Filter", use_container_width=True):
+            if country_name not in st.session_state.selected_countries:
+                st.session_state.selected_countries.append(country_name)
+            st.rerun()
+    with col_act2:
+        if st.button("✖️ Lepas Pilihan Klik Peta", use_container_width=True):
+            st.session_state.map_clicked_country = None
+            st.rerun()
+
+    c_yearly = c_df.groupby("Year", as_index=False).size().rename(columns={"size": "Jumlah Kejadian"})
+    fig_c = px.bar(
+        c_yearly,
+        x="Year",
+        y="Jumlah Kejadian",
+        color_discrete_sequence=[t["cyan_accent"]],
+    )
+    style_plotly_fig(fig_c, height=270, title=f"Riwayat Frekuensi Bencana Tahunan — {country_name}")
+    st.plotly_chart(fig_c, use_container_width=True)
+
+
 def page_map(df_filtered: pd.DataFrame) -> None:
     t = get_theme()
-    st.markdown("## 🗺️ Halaman 2: Peta Bencana Global")
+    st.markdown("## 🗺️ Peta Bencana Global (Klik Titik/Negara Interaktif)")
     st.markdown(
-        '<p class="section-note">Eksplorasi spasial persebaran bencana dunia menggunakan koordinat Latitude & Longitude valid atau agregasi negara/tahun.</p>',
+        '<p class="section-note">Klik langsung penanda negara atau titik bencana di peta untuk membuka panel inspeksi detail negara dan menguncinya ke Master Filter.</p>',
         unsafe_allow_html=True,
     )
 
     if df_filtered.empty:
-        st.info("Tidak ada data pada filter saat ini.")
+        st.info("Tidak ada data pada Master Filter saat ini.")
         return
 
     col_opt1, col_opt2, col_opt3, col_opt4 = st.columns([1.3, 1, 1, 1])
@@ -806,7 +1110,7 @@ def page_map(df_filtered: pd.DataFrame) -> None:
 
     m1, m2, m3 = st.columns(3)
     with m1:
-        render_kpi_card("Kejadian pada Peta", format_number(len(work_df)), "Sesuai filter aktif", "blue")
+        render_kpi_card("Kejadian pada Peta", format_number(len(work_df)), "Sesuai Master Filter aktif", "blue")
     with m2:
         render_kpi_card("Koordinat Valid", format_number(len(work_geo)), "Latitude & Longitude tersedia", "emerald")
     with m3:
@@ -828,6 +1132,7 @@ def page_map(df_filtered: pd.DataFrame) -> None:
                 Korban_Meninggal=("Deaths_Clean", lambda s: s.sum(min_count=1)),
                 Kerugian_Juta_USD=("Damage_Million_USD", lambda s: s.sum(min_count=1)),
             )
+            .reset_index(drop=True)
         )
 
         if size_metric == "Korban Meninggal":
@@ -855,27 +1160,27 @@ def page_map(df_filtered: pd.DataFrame) -> None:
             size="Marker_Size_Plot",
             color_discrete_map=DISASTER_COLOR_MAP,
             hover_name="Country_Clean",
-            custom_data=["Rentang_Tahun", "Disaster_Type_Clean", "Jumlah_Kejadian", "Korban_Meninggal", "Kerugian_Juta_USD"],
+            custom_data=["Country_Clean", "Rentang_Tahun", "Disaster_Type_Clean", "Jumlah_Kejadian", "Korban_Meninggal", "Kerugian_Juta_USD"],
             projection=proj_type,
         )
         fig_map.update_traces(
             marker=dict(opacity=0.88, line=dict(width=0.6, color="#FFFFFF")),
             hovertemplate=(
-                "<b>%{hovertext}</b><br>"
-                "Tahun/Periode: %{customdata[0]}<br>"
-                "Jenis Bencana: %{customdata[1]}<br>"
-                "Jumlah Kejadian: %{customdata[2]:,}<br>"
-                "Korban Meninggal: %{customdata[3]:,.0f}<br>"
-                "Kerugian Ekonomi: $%{customdata[4]:,.2f} Juta USD<extra></extra>"
+                "<b>%{customdata[0]}</b> (Klik untuk inspeksi)<br>"
+                "Tahun/Periode: %{customdata[1]}<br>"
+                "Jenis Bencana: %{customdata[2]}<br>"
+                "Jumlah Kejadian: %{customdata[3]:,}<br>"
+                "Korban Meninggal: %{customdata[4]:,.0f}<br>"
+                "Kerugian Ekonomi: $%{customdata[5]:,.2f} Juta USD<extra></extra>"
             ),
         )
-        style_plotly_fig(fig_map, height=550, title="Peta Persebaran Bencana (Teragregasi per Negara & Jenis)")
+        style_plotly_fig(fig_map, height=540, title="Peta Persebaran Bencana — Klik Titik Negara untuk Inspeksi")
     else:
         if len(work_geo) > 3000:
             st.info(f"Menampilkan 3.000 kejadian terbesar/terbaru dari {len(work_geo):,} koordinat agar peta tetap responsif.")
-            plot_pts = work_geo.sort_values(["Deaths_Clean", "Year"], ascending=[False, False]).head(3000).copy()
+            plot_pts = work_geo.sort_values(["Deaths_Clean", "Year"], ascending=[False, False]).head(3000).reset_index(drop=True)
         else:
-            plot_pts = work_geo.copy()
+            plot_pts = work_geo.reset_index(drop=True)
 
         if size_metric == "Korban Meninggal":
             plot_pts["Marker_Size"] = np.sqrt(plot_pts["Deaths_Clean"].fillna(1).clip(lower=1)) * 3.0
@@ -892,43 +1197,68 @@ def page_map(df_filtered: pd.DataFrame) -> None:
             size="Marker_Size",
             color_discrete_map=DISASTER_COLOR_MAP,
             hover_name="Country_Clean",
-            custom_data=["Year", "Disaster_Type_Clean", "Deaths_Clean", "Damage_Million_USD"],
+            custom_data=["Country_Clean", "Year", "Disaster_Type_Clean", "Deaths_Clean", "Damage_Million_USD"],
             projection=proj_type,
         )
         fig_map.update_traces(
             marker=dict(opacity=0.85, line=dict(width=0.5, color="#FFFFFF")),
             hovertemplate=(
-                "<b>%{hovertext}</b><br>"
-                "Tahun: %{customdata[0]}<br>"
-                "Jenis Bencana: %{customdata[1]}<br>"
-                "Korban Meninggal: %{customdata[2]:,.0f}<br>"
-                "Kerugian Ekonomi: $%{customdata[3]:,.2f} Juta USD<extra></extra>"
+                "<b>%{customdata[0]}</b> (Klik untuk inspeksi)<br>"
+                "Tahun: %{customdata[1]}<br>"
+                "Jenis Bencana: %{customdata[2]}<br>"
+                "Korban Meninggal: %{customdata[3]:,.0f}<br>"
+                "Kerugian Ekonomi: $%{customdata[4]:,.2f} Juta USD<extra></extra>"
             ),
         )
-        style_plotly_fig(fig_map, height=550, title="Peta Titik Lokasi Kejadian Bencana")
+        style_plotly_fig(fig_map, height=540, title="Peta Titik Lokasi Kejadian — Klik Titik untuk Inspeksi Negara")
 
     is_light = t["plotly_template"] == "plotly_white"
     fig_map.update_geos(
         bgcolor=t["card_bg"],
-        landcolor="#CBD5E1" if is_light else "#385A8A",
-        oceancolor="#E0F2FE" if is_light else "#14243B",
-        lakecolor="#E0F2FE" if is_light else "#14243B",
+        landcolor="#CBD5E1" if is_light else "#335482",
+        oceancolor="#E0F2FE" if is_light else "#101E33",
+        lakecolor="#E0F2FE" if is_light else "#101E33",
         showcountries=True,
         countrycolor="#64748B" if is_light else "#7DA2D4",
     )
-    st.plotly_chart(fig_map, use_container_width=True)
+
+    event_state = st.plotly_chart(
+        fig_map,
+        use_container_width=True,
+        key="interactive_disaster_map",
+        on_select="rerun",
+        selection_mode=("points",),
+    )
+
+    try:
+        pts: List[Dict[str, Any]] = []
+        if isinstance(event_state, dict):
+            pts = event_state.get("selection", {}).get("points", [])
+        elif hasattr(event_state, "selection") and hasattr(event_state.selection, "points"):
+            pts = event_state.selection.points or []
+
+        if pts:
+            first_pt = pts[0]
+            cdata = first_pt.get("customdata") if isinstance(first_pt, dict) else getattr(first_pt, "customdata", None)
+            if cdata and len(cdata) > 0:
+                st.session_state.map_clicked_country = str(cdata[0])
+    except Exception:
+        pass
+
+    if st.session_state.map_clicked_country:
+        render_clicked_country_inspector(st.session_state.map_clicked_country, work_df)
 
 
 def page_trends(df_filtered: pd.DataFrame) -> None:
     t = get_theme()
-    st.markdown("## 📈 Halaman 3: Analisis Tren Bencana")
+    st.markdown("## 📈 Analisis Tren Bencana")
     st.markdown(
         '<p class="section-note">Analisis perkembangan kejadian bencana per tahun, per jenis bencana, per dekade, pola bulanan, dan komparasi 1900–1969 vs 1970–2021.</p>',
         unsafe_allow_html=True,
     )
 
     if df_filtered.empty:
-        st.info("Tidak ada data pada filter saat ini.")
+        st.info("Tidak ada data pada Master Filter saat ini.")
         return
 
     trend_metric = st.radio(
@@ -946,12 +1276,8 @@ def page_trends(df_filtered: pd.DataFrame) -> None:
 
     fig_y = px.line(yearly, x="Year", y="Nilai", color_discrete_sequence=[t["cyan_accent"]], labels={"Nilai": trend_metric})
     fig_y.update_traces(line=dict(width=2.6))
-    style_plotly_fig(fig_y, height=370, title=f"Tren {trend_metric} per Tahun")
+    style_plotly_fig(fig_y, height=360, title=f"Tren {trend_metric} per Tahun")
     st.plotly_chart(fig_y, use_container_width=True)
-    st.caption(
-        "Interpretasi: Jumlah kejadian bencana yang tercatat meningkat tajam pada beberapa dekade terakhir seiring perluasan pelaporan global "
-        "serta dinamika kejadian hidrometeorologis."
-    )
 
     avail_types = df_filtered["Disaster_Type_Clean"].value_counts().index.tolist()
     chosen_compare = st.multiselect(
@@ -974,7 +1300,7 @@ def page_trends(df_filtered: pd.DataFrame) -> None:
             color_discrete_map=DISASTER_COLOR_MAP,
         )
         fig_tt.update_traces(line=dict(width=2.2))
-        style_plotly_fig(fig_tt, height=390, title="Perbandingan Tren Tahunan Berdasarkan Jenis Bencana")
+        style_plotly_fig(fig_tt, height=380, title="Perbandingan Tren Tahunan Berdasarkan Jenis Bencana")
         st.plotly_chart(fig_tt, use_container_width=True)
 
     col_d, col_m = st.columns(2)
@@ -992,7 +1318,7 @@ def page_trends(df_filtered: pd.DataFrame) -> None:
             y="Jumlah Kejadian",
             text="Jumlah Kejadian",
             color="Jumlah Kejadian",
-            color_continuous_scale=["#3B82F6", "#38BDF8", "#FB923C"],
+            color_continuous_scale=["#3B82F6", "#22D3EE", "#FB923C"],
         )
         fig_dec.update_traces(texttemplate="%{text:,}", textposition="outside", cliponaxis=False)
         fig_dec.update_layout(coloraxis_showscale=False)
@@ -1074,22 +1400,18 @@ def page_trends(df_filtered: pd.DataFrame) -> None:
             use_container_width=True,
             hide_index=True,
         )
-        st.caption(
-            "Interpretasi: Periode 1970–2021 mencatat volume kejadian tahunan dan pelaporan kerugian ekonomi yang jauh lebih tinggi "
-            "dibandingkan periode 1900–1969."
-        )
 
 
 def page_disaster_types(df_filtered: pd.DataFrame) -> None:
     t = get_theme()
-    st.markdown("## 🌪️ Halaman 4: Analisis Jenis Bencana")
+    st.markdown("## 🌪️ Analisis Jenis Bencana")
     st.markdown(
         '<p class="section-note">Perbandingan frekuensi, proporsi, korban meninggal, penduduk terdampak, dan kerugian ekonomi berdasarkan jenis bencana.</p>',
         unsafe_allow_html=True,
     )
 
     if df_filtered.empty:
-        st.info("Tidak ada data pada filter saat ini.")
+        st.info("Tidak ada data pada Master Filter saat ini.")
         return
 
     agg_type = (
@@ -1201,7 +1523,7 @@ def page_disaster_types(df_filtered: pd.DataFrame) -> None:
 
 def page_human_impact(df_filtered: pd.DataFrame) -> None:
     t = get_theme()
-    st.markdown("## 🩺 Halaman 5: Analisis Dampak Manusia")
+    st.markdown("## 🩺 Analisis Dampak Manusia")
     st.markdown(
         '<p class="section-note">Evaluasi dampak kemanusiaan: korban meninggal, luka-luka, penduduk terdampak, dan kehilangan tempat tinggal.</p>',
         unsafe_allow_html=True,
@@ -1225,7 +1547,7 @@ def page_human_impact(df_filtered: pd.DataFrame) -> None:
         render_kpi_card("Kehilangan Tempat Tinggal", format_number(homeless_sum), sub_h, "emerald")
 
     if df_filtered.empty:
-        st.info("Tidak ada data pada filter saat ini.")
+        st.info("Tidak ada data pada Master Filter saat ini.")
         return
 
     col_l, col_r = st.columns(2)
@@ -1322,7 +1644,7 @@ def page_human_impact(df_filtered: pd.DataFrame) -> None:
 
 def page_economic_impact(df_filtered: pd.DataFrame) -> None:
     t = get_theme()
-    st.markdown("## 💰 Halaman 6: Analisis Kerugian Ekonomi")
+    st.markdown("## 💰 Analisis Kerugian Ekonomi")
     st.markdown(
         '<p class="section-note">Konversi satuan: Nilai kerugian asli EM-DAT tercatat dalam ribuan USD (\'000 US$) dan dikonversi menjadi Juta USD (÷ 1.000) serta USD penuh (× 1.000). Nilai kosong (NaN) tidak dianggap nol.</p>',
         unsafe_allow_html=True,
@@ -1342,7 +1664,7 @@ def page_economic_impact(df_filtered: pd.DataFrame) -> None:
         render_kpi_card("Kerugian Maksimum 1 Kejadian", format_million_usd(max_event_m), "Nilai tunggal terbesar pada filter", "red")
 
     if df_filtered.empty or valid_econ_rows == 0:
-        st.info("Tidak ada data kerugian ekonomi yang tercatat pada filter saat ini.")
+        st.info("Tidak ada data kerugian ekonomi yang tercatat pada Master Filter saat ini.")
         return
 
     econ_df = df_filtered.dropna(subset=["Damage_Million_USD"]).copy()
@@ -1413,7 +1735,7 @@ def page_economic_impact(df_filtered: pd.DataFrame) -> None:
             path=["Disaster_Group_Clean", "Disaster_Type_Clean"],
             values="Damage_Million_USD",
             color="Damage_Million_USD",
-            color_continuous_scale=["#3B82F6", "#38BDF8", "#FB923C", "#F87171"],
+            color_continuous_scale=["#3B82F6", "#22D3EE", "#FB923C", "#F87171"],
         )
         fig_tree.update_traces(textinfo="label+value+percent parent")
         style_plotly_fig(fig_tree, height=430, title="Treemap Kerugian Ekonomi Berdasarkan Kelompok & Jenis Bencana (Juta USD)")
@@ -1422,14 +1744,14 @@ def page_economic_impact(df_filtered: pd.DataFrame) -> None:
 
 def page_country_ranking(df_filtered: pd.DataFrame) -> None:
     t = get_theme()
-    st.markdown("## 🏆 Halaman 7: Peringkat Negara")
+    st.markdown("## 🏆 Peringkat Negara")
     st.markdown(
         '<p class="section-note">Perbandingan peringkat Top 10 negara pada empat dimensi utama serta tabel interaktif yang dapat dicari, diurutkan, dan diunduh.</p>',
         unsafe_allow_html=True,
     )
 
     if df_filtered.empty:
-        st.info("Tidak ada data pada filter saat ini.")
+        st.info("Tidak ada data pada Master Filter saat ini.")
         return
 
     ranking_df = (
@@ -1522,15 +1844,27 @@ def page_country_ranking(df_filtered: pd.DataFrame) -> None:
 
 
 def main() -> None:
+    inject_custom_css(get_theme())
+    uploaded_file = st.session_state.get("uploaded_dataset_file", None)
+    upload_token = (
+        f"{getattr(uploaded_file, 'name', '')}_{getattr(uploaded_file, 'size', '')}"
+        if uploaded_file is not None else None
+    )
+
     try:
-        df_clean, raw_audit, clean_audit = load_cached_data()
+        df_clean, raw_audit, clean_audit = load_cached_data(upload_token, uploaded_file)
     except Exception as exc:
         st.error(f"Gagal memuat atau memproses dataset: {exc}")
         return
 
-    page, df_filtered = render_sidebar(df_clean, raw_audit, clean_audit)
+    page = render_sidebar(df_clean, raw_audit, clean_audit)
     inject_custom_css(get_theme())
-    render_active_filter_banner(df_filtered, len(df_clean))
+    df_filtered = apply_master_filter(df_clean)
+
+    new_upload = render_top_command_bar(df_filtered, df_clean, clean_audit)
+    if new_upload is not None:
+        st.session_state.uploaded_dataset_file = new_upload
+        st.rerun()
 
     if page == "1. Ringkasan Utama":
         page_overview(df_filtered, clean_audit)
